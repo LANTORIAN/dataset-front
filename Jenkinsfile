@@ -7,7 +7,7 @@ pipeline {
     }
 
     environment {
-        REGISTRY = "10.8.0.1:8090"
+        REGISTRY = "registry.bluevaloris.com"
         APP_IMAGE = "dev/mind-front"
         DTRACK_URL = "http://10.8.0.1:8096"
         SONAR_SERVER = "sonar"
@@ -38,7 +38,7 @@ pipeline {
                     steps {
                         script {
                             env.IMAGE_TAG = sh(returnStdout: true, script: 'git rev-parse --short=7 HEAD').trim()
-                            docker.withRegistry("http://${REGISTRY}", 'harbor-robot-dev') {
+                            docker.withRegistry("https://${REGISTRY}", 'harbor-robot-dev') {
                                 sh '''
                                     if ! docker buildx version >/dev/null 2>&1; then
                                         echo "docker buildx missing/broken in this DOCKER_CONFIG - installing plugin"
@@ -105,7 +105,7 @@ pipeline {
         stage('Promote latest') {
             steps {
                 script {
-                    docker.withRegistry("http://${REGISTRY}", 'harbor-robot-dev') {
+                    docker.withRegistry("https://${REGISTRY}", 'harbor-robot-dev') {
                         sh '''
                             docker pull "${REGISTRY}/${APP_IMAGE}:${IMAGE_TAG}"
                             docker tag "${REGISTRY}/${APP_IMAGE}:${IMAGE_TAG}" "${REGISTRY}/${APP_IMAGE}:latest"
